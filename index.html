@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNzYwMTA4ODIwNzE3NjY3MjIwNSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzQ0NjdjMzY5Zjk0Yzk1Y2VfaW5kZXguaHRtbC0xMzEifSwiZXhwIjoxNzk2ODUwMjg0LCJpYXQiOjE3OTY4NDY2ODQsImFsZyI6IlJTMjU2In0.Ox0KNg_hcOlRn5q-yO8CFdnaaA7Uu6-T1A7MuNeeZpSjDQg6Zg0CBzV1Njjh89WAB4VOXiUfHm1E7IQK9kmRV418gEGUyQgIQ_PVTToa4CDTWXNU46r3n2Zrwg1tbRDb8fi4sXgtEKzVgcbOJOt4rNJFce81QygdxOUt0oH93WgW-RgMxy9ssh4gTzT1Qy_wLcPwZouP4pe6h8Pt-z1oZ0-bppbVSmCcAtneQtFb87N7Zentx7pftL92P5iFYc4r_BW-k9Xd_FUac0YvU016taBaI-I-7zMnCI--zGd3pCvJDtznAHPBp6ltl7ags_bTvz3O6m69OakC64jtTxo6-g","c_4467c369f94c95ce_index.html-131")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBR RYDE LLC | Autonomous Cybercab Fleet Consulting</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0A0A0C',
+            slateDark: '#101014',
+            cardDark: '#141418',
+            gold: {
+              light: '#F3E5AB',
+              DEFAULT: '#D4AF37',
+              dark: '#B48A28',
+              deep: '#785A14'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Range Slider Styling - Luxury Metallic Gold */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #24221e;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -7px;
+      background: linear-gradient(135deg, #F3E5AB, #D4AF37, #B48A28);
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      border: 2px solid #0A0A0C;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.75);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #24221e;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    input[type="range"]::-moz-range-thumb {
+      background: linear-gradient(135deg, #F3E5AB, #D4AF37, #B48A28);
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      border: 2px solid #0A0A0C;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.75);
+    }
+
+    /* Subtle Gold-Tinted Grid Background */
+    .cyber-grid {
+      background-size: 44px 44px;
+      background-image: 
+        linear-gradient(to right, rgba(212, 175, 55, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 175, 55, 0.07) 1px, transparent 1px);
+    }
+
+    /* Brushed Gold Metallic Gradient Utility */
+    .bg-gold-metallic {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #B48A28 100%);
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.-inset-1{inset:-0.25rem}.inset-0{inset:0px}.-left-40{left:-10rem}.-right-40{right:-10rem}.-top-3\.5{top:-0.875rem}.-top-40{top:-10rem}.bottom-0{bottom:0px}.left-1\/2{left:50%}.left-1\/3{left:33.333333%}.right-5{right:1.25rem}.top-0{top:0px}.top-1\/3{top:33.333333%}.top-5{top:1.25rem}.z-0{z-index:0}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.-mt-0\.5{margin-top:-0.125rem}.mb-1{margin-bottom:0.25rem}.mb-10{margin-bottom:2.5rem}.mb-14{margin-bottom:3.5rem}.mb-16{margin-bottom:4rem}.mb-8{margin-bottom:2rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-20{height:5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-\[480px\]{height:480px}.h-\[500px\]{height:500px}.h-\[520px\]{height:520px}.h-full{height:100%}.max-h-\[92vh\]{max-height:92vh}.w-11{width:2.75rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-\[480px\]{width:480px}.w-\[500px\]{width:500px}.w-\[520px\]{width:520px}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-4xl{max-width:56rem}.max-w-7xl{max-width:80rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.rotate-180{--tw-rotate:180deg;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-12{gap:3rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-12 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(3rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(3rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-7 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.75rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.overflow-x-hidden{overflow-x:hidden}.scroll-smooth{scroll-behavior:smooth}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-\[10\.5px\]{border-radius:10.5px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-\[\#B48A28\]\/40{border-color:rgb(180 138 40 / 0.4)}.border-\[\#D4AF37\]{--tw-border-opacity:1;border-color:rgb(212 175 55 / var(--tw-border-opacity, 1))}.border-\[\#D4AF37\]\/20{border-color:rgb(212 175 55 / 0.2)}.border-\[\#D4AF37\]\/25{border-color:rgb(212 175 55 / 0.25)}.border-\[\#D4AF37\]\/30{border-color:rgb(212 175 55 / 0.3)}.border-\[\#D4AF37\]\/35{border-color:rgb(212 175 55 / 0.35)}.border-\[\#D4AF37\]\/40{border-color:rgb(212 175 55 / 0.4)}.border-\[\#D4AF37\]\/45{border-color:rgb(212 175 55 / 0.45)}.border-\[\#D4AF37\]\/50{border-color:rgb(212 175 55 / 0.5)}.border-stone-700{--tw-border-opacity:1;border-color:rgb(68 64 60 / var(--tw-border-opacity, 1))}.border-stone-800{--tw-border-opacity:1;border-color:rgb(41 37 36 / var(--tw-border-opacity, 1))}.border-stone-800\/80{border-color:rgb(41 37 36 / 0.8)}.border-stone-900{--tw-border-opacity:1;border-color:rgb(28 25 23 / var(--tw-border-opacity, 1))}.bg-\[\#060608\]{--tw-bg-opacity:1;background-color:rgb(6 6 8 / var(--tw-bg-opacity, 1))}.bg-\[\#B48A28\]\/10{background-color:rgb(180 138 40 / 0.1)}.bg-\[\#B48A28\]\/15{background-color:rgb(180 138 40 / 0.15)}.bg-\[\#D4AF37\]{--tw-bg-opacity:1;background-color:rgb(212 175 55 / var(--tw-bg-opacity, 1))}.bg-\[\#D4AF37\]\/10{background-color:rgb(212 175 55 / 0.1)}.bg-\[\#D4AF37\]\/15{background-color:rgb(212 175 55 / 0.15)}.bg-\[\#F3E5AB\]\/5{background-color:rgb(243 229 171 / 0.05)}.bg-black\/85{background-color:rgb(0 0 0 / 0.85)}.bg-cardDark{--tw-bg-opacity:1;background-color:rgb(20 20 24 / var(--tw-bg-opacity, 1))}.bg-cardDark\/80{background-color:rgb(20 20 24 / 0.8)}.bg-cardDark\/90{background-color:rgb(20 20 24 / 0.9)}.bg-obsidian{--tw-bg-opacity:1;background-color:rgb(10 10 12 / var(--tw-bg-opacity, 1))}.bg-obsidian\/90{background-color:rgb(10 10 12 / 0.9)}.bg-slateDark{--tw-bg-opacity:1;background-color:rgb(16 16 20 / var(--tw-bg-opacity, 1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-\[\#1e1a12\]{--tw-gradient-from:#1e1a12 var(--tw-gradient-from-position);--tw-gradient-to:rgb(30 26 18 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-\[\#B48A28\]\/25{--tw-gradient-from:rgb(180 138 40 / 0.25) var(--tw-gradient-from-position);--tw-gradient-to:rgb(180 138 40 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-\[\#D4AF37\]\/15{--tw-gradient-from:rgb(212 175 55 / 0.15) var(--tw-gradient-from-position);--tw-gradient-to:rgb(212 175 55 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-\[\#D4AF37\]\/20{--tw-gradient-from:rgb(212 175 55 / 0.2) var(--tw-gradient-from-position);--tw-gradient-to:rgb(212 175 55 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-\[\#F3E5AB\]{--tw-gradient-from:#F3E5AB var(--tw-gradient-from-position);--tw-gradient-to:rgb(243 229 171 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-cardDark{--tw-gradient-from:#141418 var(--tw-gradient-from-position);--tw-gradient-to:rgb(20 20 24 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-rose-500{--tw-gradient-from:#f43f5e var(--tw-gradient-from-position);--tw-gradient-to:rgb(244 63 94 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-stone-300{--tw-gradient-from:#d6d3d1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(214 211 209 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slateDark{--tw-gradient-from:#101014 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 16 20 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-\[\#D4AF37\]{--tw-gradient-to:rgb(212 175 55 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #D4AF37 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-cardDark{--tw-gradient-to:rgb(20 20 24 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #141418 var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-\[\#B48A28\]{--tw-gradient-to:#B48A28 var(--tw-gradient-to-position)}.to-\[\#B48A28\]\/15{--tw-gradient-to:rgb(180 138 40 / 0.15) var(--tw-gradient-to-position)}.to-amber-600{--tw-gradient-to:#d97706 var(--tw-gradient-to-position)}.to-obsidian{--tw-gradient-to:#0A0A0C var(--tw-gradient-to-position)}.to-slateDark{--tw-gradient-to:#101014 var(--tw-gradient-to-position)}.to-stone-500{--tw-gradient-to:#78716c var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.p-\[1\.5px\]{padding:1.5px}.p-3{padding:0.75rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-20{padding-top:5rem;padding-bottom:5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-12{padding-bottom:3rem}.pb-2{padding-bottom:0.5rem}.pb-20{padding-bottom:5rem}.pb-4{padding-bottom:1rem}.pb-6{padding-bottom:1.5rem}.pt-1{padding-top:0.25rem}.pt-14{padding-top:3.5rem}.pt-16{padding-top:4rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pt-5{padding-top:1.25rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, monospace}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-\[1\.1\]{line-height:1.1}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-\[\#D4AF37\]{--tw-text-opacity:1;color:rgb(212 175 55 / var(--tw-text-opacity, 1))}.text-\[\#D4AF37\]\/75{color:rgb(212 175 55 / 0.75)}.text-\[\#D4AF37\]\/80{color:rgb(212 175 55 / 0.8)}.text-\[\#F3E5AB\]{--tw-text-opacity:1;color:rgb(243 229 171 / var(--tw-text-opacity, 1))}.text-\[\#F3E5AB\]\/75{color:rgb(243 229 171 / 0.75)}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-obsidian{--tw-text-opacity:1;color:rgb(10 10 12 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-stone-100{--tw-text-opacity:1;color:rgb(245 245 244 / var(--tw-text-opacity, 1))}.text-stone-200{--tw-text-opacity:1;color:rgb(231 229 228 / var(--tw-text-opacity, 1))}.text-stone-300{--tw-text-opacity:1;color:rgb(214 211 209 / var(--tw-text-opacity, 1))}.text-stone-400{--tw-text-opacity:1;color:rgb(168 162 158 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-20{opacity:0.2}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[\#D4AF37\]\/15{--tw-shadow-color:rgb(212 175 55 / 0.15);--tw-shadow:var(--tw-shadow-colored)}.shadow-\[\#D4AF37\]\/25{--tw-shadow-color:rgb(212 175 55 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-\[\#D4AF37\]\/30{--tw-shadow-color:rgb(212 175 55 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.blur-\[140px\]{--tw-blur:blur(140px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-\[150px\]{--tw-blur:blur(150px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-\[160px\]{--tw-blur:blur(160px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-xl{--tw-blur:blur(24px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-300{transition-duration:300ms}.selection\:bg-\[\#D4AF37\] *::selection{--tw-bg-opacity:1;background-color:rgb(212 175 55 / var(--tw-bg-opacity, 1))}.selection\:text-obsidian *::selection{--tw-text-opacity:1;color:rgb(10 10 12 / var(--tw-text-opacity, 1))}.selection\:bg-\[\#D4AF37\]::selection{--tw-bg-opacity:1;background-color:rgb(212 175 55 / var(--tw-bg-opacity, 1))}.selection\:text-obsidian::selection{--tw-text-opacity:1;color:rgb(10 10 12 / var(--tw-text-opacity, 1))}.hover\:scale-\[1\.01\]:hover{--tw-scale-x:1.01;--tw-scale-y:1.01;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-\[1\.02\]:hover{--tw-scale-x:1.02;--tw-scale-y:1.02;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-\[\#D4AF37\]:hover{--tw-border-opacity:1;border-color:rgb(212 175 55 / var(--tw-border-opacity, 1))}.hover\:border-\[\#D4AF37\]\/30:hover{border-color:rgb(212 175 55 / 0.3)}.hover\:border-\[\#D4AF37\]\/40:hover{border-color:rgb(212 175 55 / 0.4)}.hover\:border-\[\#D4AF37\]\/45:hover{border-color:rgb(212 175 55 / 0.45)}.hover\:border-\[\#D4AF37\]\/50:hover{border-color:rgb(212 175 55 / 0.5)}.hover\:border-\[\#D4AF37\]\/60:hover{border-color:rgb(212 175 55 / 0.6)}.hover\:bg-\[\#D4AF37\]\/10:hover{background-color:rgb(212 175 55 / 0.1)}.hover\:bg-\[\#D4AF37\]\/15:hover{background-color:rgb(212 175 55 / 0.15)}.hover\:bg-obsidian\/40:hover{background-color:rgb(10 10 12 / 0.4)}.hover\:bg-stone-900:hover{--tw-bg-opacity:1;background-color:rgb(28 25 23 / var(--tw-bg-opacity, 1))}.hover\:text-\[\#F3E5AB\]:hover{--tw-text-opacity:1;color:rgb(243 229 171 / var(--tw-text-opacity, 1))}.hover\:shadow-\[0_0_22px_rgba\(212\2c 175\2c 55\2c 0\.4\)\]:hover{--tw-shadow:0 0 22px rgba(212,175,55,0.4);--tw-shadow-colored:0 0 22px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:shadow-\[0_0_24px_rgba\(212\2c 175\2c 55\2c 0\.45\)\]:hover{--tw-shadow:0 0 24px rgba(212,175,55,0.45);--tw-shadow-colored:0 0 24px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:shadow-\[0_0_16px_rgba\(212\2c 175\2c 55\2c 0\.4\)\]:hover{--tw-shadow:0 0 16px rgba(212,175,55,0.4);--tw-shadow-colored:0 0 16px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-\[\#D4AF37\]:focus{--tw-border-opacity:1;border-color:rgb(212 175 55 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:p-10{padding:2.5rem}.sm\:p-12{padding:3rem}.sm\:p-8{padding:2rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:flex{display:flex}.md\:hidden{display:none}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-6{grid-column:span 6 / span 6}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:col-span-4{grid-column:span 4 / span 4}.lg\:col-span-8{grid-column:span 8 / span 8}.lg\:-translate-y-3{--tw-translate-y:-0.75rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-6{grid-template-columns:repeat(6, minmax(0, 1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:pb-28{padding-bottom:7rem}.lg\:pt-24{padding-top:6rem}.lg\:text-6xl{font-size:3.75rem;line-height:1}}</style></head>
+<body class="bg-obsidian text-stone-100 font-sans antialiased selection:bg-[#D4AF37] selection:text-obsidian overflow-x-hidden">
+
+  <!-- Ambient Luxury Gold Glows -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-[#D4AF37]/10 blur-[140px]"></div>
+    <div class="absolute top-1/3 -right-40 w-[480px] h-[480px] rounded-full bg-[#B48A28]/10 blur-[150px]"></div>
+    <div class="absolute bottom-0 left-1/3 w-[500px] h-[500px] rounded-full bg-[#F3E5AB]/5 blur-[160px]"></div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 1. RESPONSIVE STICKY NAVIGATION BAR        -->
+  <!-- ========================================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-obsidian/90 border-b border-[#D4AF37]/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Brand Logo -->
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-11 h-11 rounded-xl bg-gold-metallic p-[1.5px] shadow-lg shadow-[#D4AF37]/25 group-hover:scale-105 transition-transform">
+            <div class="w-full h-full bg-obsidian rounded-[10.5px] flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="zap" aria-hidden="true" class="lucide lucide-zap w-5 h-5 text-[#D4AF37]"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"></path></svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl font-black tracking-tight text-white">CYBR RYDE</span>
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#D4AF37]/15 text-[#F3E5AB] border border-[#D4AF37]/40">LLC</span>
+            </div>
+            <span class="text-[10px] font-mono text-[#D4AF37]/80 tracking-widest block -mt-0.5">AUTONOMOUS FLEET ADVISORY</span>
+          </div>
+        </a>
+
+        <!-- Desktop Links -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-stone-300">
+          <a href="#calculator" class="hover:text-[#F3E5AB] transition-colors">ROI Calculator</a>
+          <a href="#playbook" class="hover:text-[#F3E5AB] transition-colors">6-Step Playbook</a>
+          <a href="#packages" class="hover:text-[#F3E5AB] transition-colors">Consulting Packages</a>
+          <a href="#faq" class="hover:text-[#F3E5AB] transition-colors">FAQ</a>
+        </nav>
+
+        <!-- Desktop CTA -->
+        <div class="hidden md:flex items-center gap-3">
+          <button onclick="openBookingModal('Turnkey Launch Accelerator ($2,450)')" class="px-5 py-2.5 rounded-xl bg-gold-metallic text-obsidian font-extrabold text-xs uppercase tracking-wider hover:shadow-[0_0_24px_rgba(212,175,55,0.45)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-2">
+            <span>Book Strategy Call</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-right" aria-hidden="true" class="lucide lucide-arrow-right w-4 h-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </button>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-cardDark border border-[#D4AF37]/30 text-stone-300 hover:text-[#F3E5AB]">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="menu" aria-hidden="true" class="lucide lucide-menu w-6 h-6"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-slateDark border-b border-[#D4AF37]/25 px-4 pt-3 pb-6 space-y-3">
+      <a href="#calculator" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-stone-300 hover:bg-stone-900 hover:text-[#F3E5AB]">ROI Calculator</a>
+      <a href="#playbook" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-stone-300 hover:bg-stone-900 hover:text-[#F3E5AB]">6-Step Playbook</a>
+      <a href="#packages" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-stone-300 hover:bg-stone-900 hover:text-[#F3E5AB]">Consulting Packages</a>
+      <a href="#faq" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-stone-300 hover:bg-stone-900 hover:text-[#F3E5AB]">FAQ</a>
+      <button onclick="toggleMobileMenu(); openBookingModal('Turnkey Launch Accelerator ($2,450)')" class="w-full py-3 rounded-xl bg-gold-metallic text-obsidian font-extrabold text-xs uppercase tracking-wider">
+        Book Strategy Call
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- 2. HERO SECTION                            -->
+  <!-- ========================================== -->
+  <section class="relative pt-14 pb-20 lg:pt-24 lg:pb-28 cyber-grid z-10 border-b border-[#D4AF37]/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Left Column: Headline & CTAs -->
+        <div class="lg:col-span-7 space-y-7">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/40 text-[#F3E5AB] text-xs font-semibold tracking-wider uppercase">
+            <span class="w-2 h-2 rounded-full bg-[#D4AF37] animate-ping"></span>
+            Autonomous Ride-Hailing &amp; Fleet Infrastructure
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.1]">
+            Launch &amp; Scale Your <br>
+            <span class="bg-gradient-to-r from-[#F3E5AB] via-[#D4AF37] to-[#B48A28] bg-clip-text text-transparent">
+              Autonomous Cybercab Fleet
+            </span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-stone-300 max-w-2xl leading-relaxed">
+            CYBR RYDE LLC equips aspiring fleet operators with turnkey operational playbooks, treasury &amp; CD yield arbitrage structures, California CPUC/DMV regulatory licensing, and commercial risk frameworks to turn autonomous EVs into high-margin cash-flowing assets.
+          </p>
+
+          <!-- Key Pillars Badges -->
+          <div class="grid sm:grid-cols-3 gap-3 pt-1">
+            <div class="p-3.5 rounded-2xl bg-cardDark/90 border border-[#D4AF37]/25 hover:border-[#D4AF37]/60 transition-colors">
+              <div class="text-xs font-mono font-bold text-[#F3E5AB] flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trending-up" aria-hidden="true" class="lucide lucide-trending-up w-4 h-4 text-[#D4AF37]"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></svg> +100–200 bps Spread
+              </div>
+              <div class="text-xs font-semibold text-white mt-1">Yield Arbitrage Engine</div>
+              <div class="text-[11px] text-stone-400">Out-earn low-APR auto debt</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-cardDark/90 border border-[#D4AF37]/25 hover:border-[#D4AF37]/60 transition-colors">
+              <div class="text-xs font-mono font-bold text-[#F3E5AB] flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shield-check" aria-hidden="true" class="lucide lucide-shield-check w-4 h-4 text-[#D4AF37]"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg> DMV &amp; CPUC Ready
+              </div>
+              <div class="text-xs font-semibold text-white mt-1">Regulatory Compliance</div>
+              <div class="text-[11px] text-stone-400">AV &amp; TCP passenger permits</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-cardDark/90 border border-[#D4AF37]/25 hover:border-[#D4AF37]/60 transition-colors">
+              <div class="text-xs font-mono font-bold text-[#F3E5AB] flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cpu" aria-hidden="true" class="lucide lucide-cpu w-4 h-4 text-[#D4AF37]"><path d="M12 20v2"></path><path d="M12 2v2"></path><path d="M17 20v2"></path><path d="M17 2v2"></path><path d="M2 12h2"></path><path d="M2 17h2"></path><path d="M2 7h2"></path><path d="M20 12h2"></path><path d="M20 17h2"></path><path d="M20 7h2"></path><path d="M7 20v2"></path><path d="M7 2v2"></path><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="8" y="8" width="8" height="8" rx="1"></rect></svg> 24/7 Utilization
+              </div>
+              <div class="text-xs font-semibold text-white mt-1">Turnkey Depot Ops</div>
+              <div class="text-[11px] text-stone-400">Off-peak charging &amp; telemetry</div>
+            </div>
+          </div>
+
+          <!-- Primary & Secondary CTAs -->
+          <div class="flex flex-col sm:flex-row gap-4 pt-3">
+            <button onclick="openBookingModal('Turnkey Launch Accelerator ($2,450)')" class="px-8 py-4 rounded-xl bg-gold-metallic text-obsidian font-extrabold text-sm shadow-xl shadow-[#D4AF37]/25 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+              <span>Book Strategy Call</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="calendar" aria-hidden="true" class="lucide lucide-calendar w-4 h-4"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg>
+            </button>
+            <a href="#calculator" class="px-8 py-4 rounded-xl bg-cardDark border border-[#D4AF37]/40 text-[#F3E5AB] font-semibold text-sm hover:bg-[#D4AF37]/10 hover:border-[#D4AF37] transition-all flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="calculator" aria-hidden="true" class="lucide lucide-calculator w-4 h-4 text-[#D4AF37]"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>
+              <span>Calculate Fleet ROI</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Arbitrage Blueprint Preview Card -->
+        <div class="lg:col-span-5">
+          <div class="relative">
+            <div class="absolute -inset-1 bg-gradient-to-r from-[#F3E5AB] via-[#D4AF37] to-[#B48A28] rounded-3xl blur-xl opacity-20"></div>
+            <div class="relative rounded-3xl bg-cardDark border border-[#D4AF37]/35 p-6 sm:p-8 shadow-2xl space-y-6">
+              
+              <div class="flex items-center justify-between border-b border-stone-800 pb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#D4AF37]"></span>
+                  <span class="text-xs font-mono font-bold text-[#F3E5AB] uppercase tracking-wider">CYBR RYDE TREASURY MODEL</span>
+                </div>
+                <span class="text-[11px] font-mono text-[#D4AF37] bg-obsidian px-2.5 py-1 rounded-md border border-[#D4AF37]/30">36-MO BENCHMARK</span>
+              </div>
+
+              <div class="space-y-3">
+                <div class="p-4 rounded-2xl bg-slateDark border border-stone-800 space-y-2">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-stone-400">Commercial Auto Loan APR</span>
+                    <span class="font-mono font-bold text-white">2.99% APR</span>
+                  </div>
+                  <div class="flex justify-between text-xs">
+                    <span class="text-stone-400">Liquid Reserve &amp; CD Ladder Yield</span>
+                    <span class="font-mono font-bold text-[#F3E5AB]">3.70% – 5.00% APY</span>
+                  </div>
+                  <div class="flex justify-between text-xs">
+                    <span class="text-stone-400">Automated ACH Debt Servicing</span>
+                    <span class="font-mono font-bold text-[#D4AF37]">$1,512.62 / mo</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="p-4 rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/35">
+                    <div class="text-[11px] text-[#F3E5AB] font-medium">3-Year Interest Spread</div>
+                    <div class="text-xl font-black font-mono text-[#D4AF37] mt-1">+$1,035+</div>
+                    <div class="text-[10px] text-stone-400 mt-0.5">Net Arbitrage / Vehicle</div>
+                  </div>
+                  <div class="p-4 rounded-2xl bg-[#B48A28]/15 border border-[#B48A28]/40">
+                    <div class="text-[11px] text-[#F3E5AB] font-medium">Ending Liquidity Buffer</div>
+                    <div class="text-xl font-black font-mono text-[#F3E5AB] mt-1">$8,208+</div>
+                    <div class="text-[10px] text-stone-400 mt-0.5">Surplus Capital Retained</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-obsidian/90 border border-[#D4AF37]/25 space-y-2">
+                <div class="text-xs font-bold text-stone-200 flex items-center justify-between">
+                  <span>Turnkey Unit Economics Ready</span>
+                  <span class="text-[11px] font-mono text-[#D4AF37]">VERIFIED</span>
+                </div>
+                <p class="text-xs text-stone-400 leading-relaxed">
+                  Instead of burning cash upfront, keep capital liquid in high-yield business savings &amp; CDs while low-APR commercial financing funds vehicle deployment.
+                </p>
+              </div>
+
+              <button onclick="openBookingModal('Fleet Blueprint Audit ($495)')" class="w-full py-3 rounded-xl bg-obsidian hover:bg-[#D4AF37]/15 text-[#F3E5AB] font-semibold text-xs border border-[#D4AF37]/40 transition-colors flex items-center justify-center gap-1.5">
+                <span>Get Custom Financial Spreadsheet</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-right" aria-hidden="true" class="lucide lucide-chevron-right w-4 h-4 text-[#D4AF37]"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== -->
+  <!-- 3. INTERACTIVE FLEET ROI & YIELD ARBITRAGE CALCULATOR      -->
+  <!-- ========================================================== -->
+  <section id="calculator" class="py-20 bg-slateDark relative z-10 border-b border-[#D4AF37]/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-14 space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/35 text-[#F3E5AB] text-xs font-mono font-bold uppercase tracking-wider">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sliders" aria-hidden="true" class="lucide lucide-sliders w-3.5 h-3.5 text-[#D4AF37]"><path d="M10 8h4"></path><path d="M12 21v-9"></path><path d="M12 8V3"></path><path d="M17 16h4"></path><path d="M19 12V3"></path><path d="M19 21v-5"></path><path d="M3 14h4"></path><path d="M5 10V3"></path><path d="M5 21v-7"></path></svg> Interactive Simulation
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black text-white">
+          Fleet ROI &amp; Yield Arbitrage Calculator
+        </h2>
+        <p class="text-stone-400 text-sm sm:text-base">
+          Model your autonomous fleet cash flow in real time. Adjust vehicle count, operating hours, hourly net fares, financing terms, and treasury/CD reserve yield.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left Panel: Sliders -->
+        <div class="lg:col-span-6 rounded-3xl bg-cardDark border border-[#D4AF37]/30 p-6 sm:p-8 space-y-6 shadow-xl">
+          <div class="flex items-center justify-between border-b border-stone-800 pb-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="settings-2" aria-hidden="true" class="lucide lucide-settings-2 w-4 h-4 text-[#D4AF37]"><path d="M14 17H5"></path><path d="M19 7h-9"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg>
+              Fleet &amp; Treasury Parameters
+            </h3>
+            <button onclick="resetCalculator()" class="text-xs font-mono text-[#D4AF37] hover:text-[#F3E5AB] transition-colors">
+              Reset Defaults
+            </button>
+          </div>
+
+          <!-- Slider 1: Number of Vehicles -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <label for="slider-vehicles" class="font-medium text-stone-300">Number of Vehicles</label>
+              <span id="val-vehicles" class="font-mono font-bold text-[#F3E5AB] bg-[#D4AF37]/15 border border-[#D4AF37]/35 px-2.5 py-0.5 rounded-lg">3 Vehicles</span>
+            </div>
+            <input id="slider-vehicles" type="range" min="1" max="20" step="1" value="3" class="w-full" oninput="updateCalculator()">
+            <div class="flex justify-between text-[11px] font-mono text-stone-500">
+              <span>1 Unit</span>
+              <span>10 Units</span>
+              <span>20 Units</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: Daily Operating Hours -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <label for="slider-hours" class="font-medium text-stone-300">Daily Operating Hours</label>
+              <span id="val-hours" class="font-mono font-bold text-[#F3E5AB] bg-[#D4AF37]/15 border border-[#D4AF37]/35 px-2.5 py-0.5 rounded-lg">16 hrs / day</span>
+            </div>
+            <input id="slider-hours" type="range" min="8" max="22" step="1" value="16" class="w-full" oninput="updateCalculator()">
+            <div class="flex justify-between text-[11px] font-mono text-stone-500">
+              <span>8 hrs</span>
+              <span>15 hrs</span>
+              <span>22 hrs (Autonomous)</span>
+            </div>
+          </div>
+
+          <!-- Slider 3: Average Net Fare per Hour -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <label for="slider-fare" class="font-medium text-stone-300">Average Net Fare per Hour</label>
+              <span id="val-fare" class="font-mono font-bold text-[#D4AF37] bg-[#D4AF37]/15 border border-[#D4AF37]/35 px-2.5 py-0.5 rounded-lg">$28 / hr</span>
+            </div>
+            <input id="slider-fare" type="range" min="18" max="45" step="1" value="28" class="w-full" oninput="updateCalculator()">
+            <div class="flex justify-between text-[11px] font-mono text-stone-500">
+              <span>$18/hr (Conservative)</span>
+              <span>$30/hr (Target)</span>
+              <span>$45/hr (Peak Metro)</span>
+            </div>
+          </div>
+
+          <!-- Slider 4: Monthly Vehicle Payment -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <label for="slider-payment" class="font-medium text-stone-300">Monthly Vehicle Payment</label>
+              <span id="val-payment" class="font-mono font-bold text-stone-200 bg-obsidian border border-stone-700 px-2.5 py-0.5 rounded-lg">$1,513 / mo</span>
+            </div>
+            <input id="slider-payment" type="range" min="800" max="2000" step="1" value="1513" class="w-full" oninput="updateCalculator()">
+            <div class="flex justify-between text-[11px] font-mono text-stone-500">
+              <span>$800</span>
+              <span>$1,513 (MBFS 2.99%)</span>
+              <span>$2,000</span>
+            </div>
+          </div>
+
+          <!-- Slider 5: Capital Reserve Arbitrage Yield -->
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-sm">
+              <label for="slider-yield" class="font-medium text-stone-300">Capital Reserve Arbitrage Yield</label>
+              <span id="val-yield" class="font-mono font-bold text-[#F3E5AB] bg-[#D4AF37]/15 border border-[#D4AF37]/35 px-2.5 py-0.5 rounded-lg">4.0% APY</span>
+            </div>
+            <input id="slider-yield" type="range" min="0" max="5.0" step="0.1" value="4.0" class="w-full" oninput="updateCalculator()">
+            <div class="flex justify-between text-[11px] font-mono text-stone-500">
+              <span>0.0%</span>
+              <span>3.7% CD</span>
+              <span>5.0% Harvest Savings</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-obsidian/90 border border-[#D4AF37]/20 text-[11px] text-stone-400 flex items-start gap-2.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="info" aria-hidden="true" class="lucide lucide-info w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+            <span>Assumes 30 operating days/month, ~$460/mo per vehicle for commercial fleet insurance &amp; off-peak EV depot charging, and $60,125 capital reserve per vehicle.</span>
+          </div>
+        </div>
+
+        <!-- Right Panel: Live Outputs & Visual Breakdown -->
+        <div class="lg:col-span-6 rounded-3xl bg-gradient-to-b from-cardDark to-obsidian border border-[#D4AF37]/35 p-6 sm:p-8 space-y-6 shadow-2xl">
+          
+          <div class="flex items-center justify-between border-b border-stone-800 pb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-white">Live Fleet Cash-Flow Projection</h3>
+              <p id="subtitle-fleet" class="text-xs text-stone-400">3 Cybercabs operating 16 hrs/day</p>
+            </div>
+            <span id="badge-margin" class="px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F3E5AB] text-xs font-mono font-bold">85.5% Margin</span>
+          </div>
+
+          <!-- 6 Metric Output Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            
+            <!-- 1. Monthly Gross Revenue -->
+            <div class="p-4 rounded-2xl bg-slateDark border border-stone-800">
+              <div class="text-xs text-stone-400 font-medium">Monthly Gross Revenue</div>
+              <div id="out-gross" class="text-2xl font-black font-mono text-white mt-1">$40,320</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">30 days/mo active dispatch</div>
+            </div>
+
+            <!-- 2. Monthly Debt Service -->
+            <div class="p-4 rounded-2xl bg-slateDark border border-stone-800">
+              <div class="text-xs text-stone-400 font-medium">Monthly Debt Service</div>
+              <div id="out-debt" class="text-2xl font-black font-mono text-rose-400 mt-1">-$4,539</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">Automated ACH loan payments</div>
+            </div>
+
+            <!-- 3. Insurance & Charging Overhead -->
+            <div class="p-4 rounded-2xl bg-slateDark border border-stone-800">
+              <div class="text-xs text-stone-400 font-medium">Insurance &amp; Charging Overhead</div>
+              <div id="out-overhead" class="text-2xl font-black font-mono text-amber-400 mt-1">-$1,380</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">Commercial policy + TOU charging</div>
+            </div>
+
+            <!-- 4. 3-Year Treasury/CD Arbitrage Bonus -->
+            <div class="p-4 rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/35">
+              <div class="text-xs text-[#F3E5AB] font-medium flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-3.5 h-3.5 text-[#D4AF37]"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+                3-Year Treasury/CD Arbitrage
+              </div>
+              <div id="out-arbitrage" class="text-2xl font-black font-mono text-[#D4AF37] mt-1">+$21,645</div>
+              <div id="out-arbitrage-sub" class="text-[11px] text-[#F3E5AB]/75 mt-0.5">+$601/mo reserve yield</div>
+            </div>
+
+            <!-- 5. Net Monthly Cash Flow -->
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-[#D4AF37]/20 to-slateDark border border-[#D4AF37]/50">
+              <div class="text-xs text-[#F3E5AB] font-bold uppercase tracking-wider">Net Monthly Cash Flow</div>
+              <div id="out-net-monthly" class="text-2xl sm:text-3xl font-black font-mono text-[#F3E5AB] mt-1">$35,002</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">After debt, ops &amp; yield</div>
+            </div>
+
+            <!-- 6. Annualized Net Profit -->
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-[#B48A28]/25 to-slateDark border border-[#D4AF37]/50">
+              <div class="text-xs text-[#F3E5AB] font-bold uppercase tracking-wider">Annualized Net Profit</div>
+              <div id="out-net-annual" class="text-2xl sm:text-3xl font-black font-mono text-[#D4AF37] mt-1">$420,027</div>
+              <div class="text-[11px] text-stone-400 mt-0.5">12-month fleet run rate</div>
+            </div>
+
+          </div>
+
+          <!-- Visual Bar Breakdown: Revenue vs Expenses vs Net Profit -->
+          <div class="p-5 rounded-2xl bg-slateDark border border-stone-800 space-y-4">
+            <div class="flex items-center justify-between text-xs font-bold text-stone-300 uppercase tracking-wider">
+              <span>Monthly Cash-Flow Visual Breakdown</span>
+              <span class="font-mono text-[#D4AF37]">100% Scale</span>
+            </div>
+
+            <!-- Bar 1: Gross Revenue + Yield -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-stone-300 font-medium">Total Inflows (Fares + Reserve Yield)</span>
+                <span id="bar-label-inflow" class="font-mono font-bold text-white">$40,921</span>
+              </div>
+              <div class="w-full h-3 bg-obsidian rounded-full overflow-hidden">
+                <div id="bar-inflow" class="h-full bg-gradient-to-r from-stone-300 to-stone-500 rounded-full transition-all duration-300" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <!-- Bar 2: Total Expenses (Debt + Overhead) -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-stone-300 font-medium">Total Outflows (Debt Service + Ops)</span>
+                <span id="bar-label-expense" class="font-mono font-bold text-rose-400">$5,919 (14%)</span>
+              </div>
+              <div class="w-full h-3 bg-obsidian rounded-full overflow-hidden">
+                <div id="bar-expense" class="h-full bg-gradient-to-r from-rose-500 to-amber-600 rounded-full transition-all duration-300" style="width: 14%;"></div>
+              </div>
+            </div>
+
+            <!-- Bar 3: Net Profit -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-[#F3E5AB] font-semibold">Net Monthly Profit</span>
+                <span id="bar-label-profit" class="font-mono font-bold text-[#D4AF37]">$35,002 (86%)</span>
+              </div>
+              <div class="w-full h-3 bg-obsidian rounded-full overflow-hidden">
+                <div id="bar-profit" class="h-full bg-gold-metallic rounded-full transition-all duration-300" style="width: 86%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="openBookingModal('Turnkey Launch Accelerator ($2,450)')" class="w-full py-3.5 rounded-xl bg-gold-metallic text-obsidian font-extrabold text-xs uppercase tracking-wider hover:shadow-[0_0_22px_rgba(212,175,55,0.4)] transition-all">
+            Validate These Numbers With Our Advisory Team
+          </button>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== -->
+  <!-- 4. 6-STEP TURNKEY LAUNCH PLAYBOOK                          -->
+  <!-- ========================================================== -->
+  <section id="playbook" class="py-20 relative z-10 border-b border-[#D4AF37]/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-14 space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/35 text-[#F3E5AB] text-xs font-mono font-bold uppercase tracking-wider">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layers" aria-hidden="true" class="lucide lucide-layers w-3.5 h-3.5 text-[#D4AF37]"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg> Execution Roadmap
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black text-white">
+          6-Step Turnkey Launch Playbook
+        </h2>
+        <p class="text-stone-400 text-sm sm:text-base">
+          Select any phase below to inspect the exact legal, financial, regulatory, and operational milestones required to launch a compliant Cybercab fleet.
+        </p>
+      </div>
+
+      <!-- Interactive Phase Selector Tabs -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-8" id="playbook-tabs">
+        <button onclick="selectPlaybookStep(0)" class="playbook-tab active-tab p-3.5 rounded-2xl border text-left transition-all bg-[#D4AF37]/15 border-[#D4AF37] text-white shadow-lg shadow-[#D4AF37]/15">
+          <div class="text-[10px] font-mono font-bold text-[#F3E5AB]">STEP 01</div>
+          <div class="text-xs font-bold mt-0.5 truncate">Entity &amp; Banking</div>
+        </button>
+        <button onclick="selectPlaybookStep(1)" class="playbook-tab p-3.5 rounded-2xl border text-left transition-all bg-cardDark border-stone-800 text-stone-400 hover:border-[#D4AF37]/40">
+          <div class="text-[10px] font-mono font-bold text-stone-500">STEP 02</div>
+          <div class="text-xs font-bold mt-0.5 truncate">Yield Arbitrage</div>
+        </button>
+        <button onclick="selectPlaybookStep(2)" class="playbook-tab p-3.5 rounded-2xl border text-left transition-all bg-cardDark border-stone-800 text-stone-400 hover:border-[#D4AF37]/40">
+          <div class="text-[10px] font-mono font-bold text-stone-500">STEP 03</div>
+          <div class="text-xs font-bold mt-0.5 truncate">CPUC Licensing</div>
+        </button>
+        <button onclick="selectPlaybookStep(3)" class="playbook-tab p-3.5 rounded-2xl border text-left transition-all bg-cardDark border-stone-800 text-stone-400 hover:border-[#D4AF37]/40">
+          <div class="text-[10px] font-mono font-bold text-stone-500">STEP 04</div>
+          <div class="text-xs font-bold mt-0.5 truncate">Fleet Insurance</div>
+        </button>
+        <button onclick="selectPlaybookStep(4)" class="playbook-tab p-3.5 rounded-2xl border text-left transition-all bg-cardDark border-stone-800 text-stone-400 hover:border-[#D4AF37]/40">
+          <div class="text-[10px] font-mono font-bold text-stone-500">STEP 05</div>
+          <div class="text-xs font-bold mt-0.5 truncate">Depot &amp; Charging</div>
+        </button>
+        <button onclick="selectPlaybookStep(5)" class="playbook-tab p-3.5 rounded-2xl border text-left transition-all bg-cardDark border-stone-800 text-stone-400 hover:border-[#D4AF37]/40">
+          <div class="text-[10px] font-mono font-bold text-stone-500">STEP 06</div>
+          <div class="text-xs font-bold mt-0.5 truncate">Dispatch &amp; Scale</div>
+        </button>
+      </div>
+
+      <!-- Active Step Spotlight Panel -->
+      <div id="playbook-detail-card" class="rounded-3xl bg-cardDark border border-[#D4AF37]/35 p-6 sm:p-10 shadow-2xl mb-10">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#F3E5AB] text-xs font-mono font-bold">
+              STEP 01 • DAYS 1–7 • LEGAL &amp; BANKING FOUNDATION
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-black text-white">Entity Structuring &amp; High-Yield Business Banking</h3>
+            <p class="text-sm text-stone-300 leading-relaxed">Protect personal assets behind a dedicated California LLC and establish an institutional-grade business banking hub before signing any vehicle purchase or financing agreements.</p>
+            <div class="grid sm:grid-cols-2 gap-3 pt-2">
+              
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slateDark border border-stone-800 text-xs text-stone-200">
+                  <span class="text-[#D4AF37] font-bold mt-0.5">✓</span>
+                  <span>File California LLC Articles of Organization &amp; Statement of Information</span>
+                </div>
+              
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slateDark border border-stone-800 text-xs text-stone-200">
+                  <span class="text-[#D4AF37] font-bold mt-0.5">✓</span>
+                  <span>Obtain federal IRS Employer Identification Number (EIN) for commercial credit</span>
+                </div>
+              
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slateDark border border-stone-800 text-xs text-stone-200">
+                  <span class="text-[#D4AF37] font-bold mt-0.5">✓</span>
+                  <span>Maintain strict corporate veil separation (zero commingling of personal funds)</span>
+                </div>
+              
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slateDark border border-stone-800 text-xs text-stone-200">
+                  <span class="text-[#D4AF37] font-bold mt-0.5">✓</span>
+                  <span>Open high-yield business savings (up to 5.00% APY) and CD accounts</span>
+                </div>
+              
+            </div>
+          </div>
+          <div class="lg:col-span-4">
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-slateDark to-obsidian border border-[#D4AF37]/30 space-y-4 text-center">
+              <div class="text-xs font-mono text-stone-400 uppercase tracking-wider">Target Reserve Floor</div>
+              <div class="text-2xl font-black font-mono text-[#F3E5AB]">$100.00 Strict Buffer</div>
+              <p class="text-xs text-stone-400">Included in CYBR RYDE LLC Turnkey Launch Playbook &amp; Advisory.</p>
+              <button onclick="openBookingModal('Turnkey Launch Accelerator ($2,450)')" class="w-full py-3 rounded-xl bg-gold-metallic text-obsidian font-extrabold text-xs uppercase tracking-wider transition-all hover:shadow-[0_0_16px_rgba(212,175,55,0.4)]">
+                Execute This Phase With Us
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complete 6-Card Overview Grid -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Card 1 -->
+        <div onclick="selectPlaybookStep(0)" class="cursor-pointer p-6 rounded-3xl bg-cardDark/80 border border-stone-800 hover:border-[#D4AF37]/50 transition-all space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-[#D4AF37]">STEP 01 • FOUNDATION</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="building-2" aria-hidden="true" class="lucide lucide-building-2 w-5 h-5 text-[#D4AF37]"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Entity Structuring &amp; Banking</h3>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            California LLC formation, IRS EIN issuance, strict corporate veil separation, and opening high-yield business savings &amp; CD accounts.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div onclick="selectPlaybookStep(1)" class="cursor-pointer p-6 rounded-3xl bg-cardDark/80 border border-stone-800 hover:border-[#D4AF37]/50 transition-all space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-[#F3E5AB]">STEP 02 • TREASURY</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="landmark" aria-hidden="true" class="lucide lucide-landmark w-5 h-5 text-[#F3E5AB]"><path d="M10 18v-7"></path><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"></path><path d="M14 18v-7"></path><path d="M18 18v-7"></path><path d="M3 22h18"></path><path d="M6 18v-7"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Fleet Financing &amp; Capital Arbitrage</h3>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Locking ~2.99% APR commercial auto loans while parking liquid reserves in 3.7%–5.0% APY business savings &amp; CD ladders to generate positive net interest spread.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div onclick="selectPlaybookStep(2)" class="cursor-pointer p-6 rounded-3xl bg-cardDark/80 border border-stone-800 hover:border-[#D4AF37]/50 transition-all space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-[#D4AF37]">STEP 03 • COMPLIANCE</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-check-2" aria-hidden="true" class="lucide lucide-file-check-2 w-5 h-5 text-[#D4AF37]"><path d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="m14 20 2 2 4-4"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Regulatory &amp; CPUC Autonomous Licensing</h3>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Navigating California DMV Autonomous Vehicle Deployment permits and CPUC TCP/AV passenger carrier operating authority.
+          </p>
+        </div>
+
+        <!-- Card 4 -->
+        <div onclick="selectPlaybookStep(3)" class="cursor-pointer p-6 rounded-3xl bg-cardDark/80 border border-stone-800 hover:border-[#D4AF37]/50 transition-all space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-[#F3E5AB]">STEP 04 • PROTECTION</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shield" aria-hidden="true" class="lucide lucide-shield w-5 h-5 text-[#F3E5AB]"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Commercial Fleet Insurance &amp; Risk</h3>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Securing commercial auto liability, physical damage coverage, and IRS Accountable Plan expense reimbursement workflows.
+          </p>
+        </div>
+
+        <!-- Card 5 -->
+        <div onclick="selectPlaybookStep(4)" class="cursor-pointer p-6 rounded-3xl bg-cardDark/80 border border-stone-800 hover:border-[#D4AF37]/50 transition-all space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-[#D4AF37]">STEP 05 • INFRASTRUCTURE</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="battery-charging" aria-hidden="true" class="lucide lucide-battery-charging w-5 h-5 text-[#D4AF37]"><path d="m11 7-3 5h4l-3 5"></path><path d="M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935"></path><path d="M22 14v-4"></path><path d="M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Charging Infrastructure &amp; Depot Logistics</h3>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Off-peak EV Time-Of-Use (TOU) rate optimization, solar/battery storage integration, and automated cabin cleaning &amp; tire servicing.
+          </p>
+        </div>
+
+        <!-- Card 6 -->
+        <div onclick="selectPlaybookStep(5)" class="cursor-pointer p-6 rounded-3xl bg-cardDark/80 border border-stone-800 hover:border-[#D4AF37]/50 transition-all space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold text-[#F3E5AB]">STEP 06 • EXPANSION</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="network" aria-hidden="true" class="lucide lucide-network w-5 h-5 text-[#F3E5AB]"><rect x="16" y="16" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="9" y="2" width="6" height="6" rx="1"></rect><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path><path d="M12 12V8"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Telematics, Dispatch &amp; Scaling</h3>
+          <p class="text-xs text-stone-400 leading-relaxed">
+            Integrating into autonomous ride-hailing networks, tracking utilization KPIs, and compounding net surplus cash flow into unit #2+.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================== -->
+  <!-- 5. CONSULTING PACKAGES SECTION                             -->
+  <!-- ========================================================== -->
+  <section id="packages" class="py-20 bg-slateDark relative z-10 border-b border-[#D4AF37]/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/35 text-[#F3E5AB] text-xs font-mono font-bold uppercase tracking-wider">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="briefcase" aria-hidden="true" class="lucide lucide-briefcase w-3.5 h-3.5 text-[#D4AF37]"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path><rect width="20" height="14" x="2" y="6" rx="2"></rect></svg> Advisory Tiers
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black text-white">
+          CYBR RYDE LLC Consulting Packages
+        </h2>
+        <p class="text-stone-400 text-sm sm:text-base">
+          Choose the level of hands-on architectural, financial, and regulatory execution your fleet launch requires.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-8 items-stretch">
+        
+        <!-- Tier 1: Fleet Blueprint Audit -->
+        <div class="rounded-3xl bg-cardDark border border-stone-800 p-8 flex flex-col justify-between space-y-8 hover:border-[#D4AF37]/45 transition-all">
+          <div class="space-y-4">
+            <div class="text-xs font-mono font-bold text-[#D4AF37] uppercase tracking-widest">TIER 01 • DIAGNOSTIC</div>
+            <h3 class="text-2xl font-black text-white">Fleet Blueprint Audit</h3>
+            <p class="text-xs sm:text-sm text-stone-400 leading-relaxed">
+              Essential structural &amp; financial readiness package for founders planning their first autonomous vehicle acquisition.
+            </p>
+            <div class="pt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black font-mono text-white">$495</span>
+              <span class="text-xs text-stone-400">one-time</span>
+            </div>
+            <ul class="space-y-3 pt-5 border-t border-stone-800 text-xs sm:text-sm text-stone-300">
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>Complete Entity &amp; Banking Setup Checklist</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>Custom Financing &amp; Yield Arbitrage Excel Model</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>California DMV &amp; CPUC Regulatory Roadmap</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>60-Minute 1-on-1 Architecture Review Call</span>
+              </li>
+            </ul>
+          </div>
+
+          <button onclick="openBookingModal('Fleet Blueprint Audit ($495)')" class="w-full py-3.5 rounded-xl bg-obsidian hover:bg-[#D4AF37]/15 text-[#F3E5AB] font-bold text-xs uppercase tracking-wider border border-[#D4AF37]/40 transition-all">
+            Select Blueprint Audit
+          </button>
+        </div>
+
+        <!-- Tier 2: Turnkey Launch Accelerator (Highlighted) -->
+        <div class="rounded-3xl bg-gradient-to-b from-[#1e1a12] via-cardDark to-obsidian border-2 border-[#D4AF37] p-8 flex flex-col justify-between space-y-8 shadow-2xl shadow-[#D4AF37]/15 relative lg:-translate-y-3">
+          
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gold-metallic text-obsidian text-[11px] font-black uppercase tracking-wider shadow-lg">
+            Most Popular
+          </div>
+
+          <div class="space-y-4 pt-1">
+            <div class="text-xs font-mono font-bold text-[#F3E5AB] uppercase tracking-widest">TIER 02 • TURNKEY EXECUTION</div>
+            <h3 class="text-2xl font-black text-white">Turnkey Launch Accelerator</h3>
+            <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+              End-to-end launch partnership covering LLC compliance, CPUC filings, credit union CD ladder setup, and commercial insurance introductions.
+            </p>
+            <div class="pt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black font-mono text-[#F3E5AB]">$2,450</span>
+              <span class="text-xs text-stone-400">complete launch</span>
+            </div>
+            <ul class="space-y-3 pt-5 border-t border-[#D4AF37]/25 text-xs sm:text-sm text-stone-200">
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>Full LLC &amp; CPUC Passenger Carrier Filing Guidance</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>Custom Cash-Flow Hub &amp; Multi-Month CD Ladder Setup</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>Direct Commercial Fleet Insurance Broker Introductions</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>4x 1-on-1 Deep-Dive Strategy &amp; Implementation Sessions</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>Accountable Plan &amp; ACH Auto-Pay Verification</span>
+              </li>
+            </ul>
+          </div>
+
+          <button onclick="openBookingModal('Turnkey Launch Accelerator ($2,450)')" class="w-full py-4 rounded-xl bg-gold-metallic text-obsidian font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-[#D4AF37]/30 hover:scale-[1.02] transition-all">
+            Select Turnkey Accelerator
+          </button>
+        </div>
+
+        <!-- Tier 3: Enterprise Fleet Advisory -->
+        <div class="rounded-3xl bg-cardDark border border-stone-800 p-8 flex flex-col justify-between space-y-8 hover:border-[#D4AF37]/45 transition-all">
+          <div class="space-y-4">
+            <div class="text-xs font-mono font-bold text-[#D4AF37] uppercase tracking-widest">TIER 03 • MULTI-UNIT SCALE</div>
+            <h3 class="text-2xl font-black text-white">Enterprise Fleet Advisory</h3>
+            <p class="text-xs sm:text-sm text-stone-400 leading-relaxed">
+              Dedicated financial &amp; operational management advisory for commercial operators scaling 5 to 25+ autonomous vehicles.
+            </p>
+            <div class="pt-2 flex items-baseline gap-2">
+              <span class="text-4xl font-black font-mono text-white">Custom</span>
+              <span class="text-xs text-stone-400">/ retainer</span>
+            </div>
+            <ul class="space-y-3 pt-5 border-t border-stone-800 text-xs sm:text-sm text-stone-300">
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>Multi-Vehicle Procurement &amp; Fleet Debt Structuring</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>Depot EV Charging, Solar &amp; Microgrid Optimization</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>Ongoing Financial Treasury &amp; Yield Rebalancing</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+                <span>Telematics Utilization &amp; Automated Dispatch Audits</span>
+              </li>
+            </ul>
+          </div>
+
+          <button onclick="openBookingModal('Enterprise Fleet Advisory (Custom Retainer)')" class="w-full py-3.5 rounded-xl bg-obsidian hover:bg-[#D4AF37]/15 text-[#F3E5AB] font-bold text-xs uppercase tracking-wider border border-[#D4AF37]/40 transition-all">
+            Inquire Enterprise Retainer
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== -->
+  <!-- 6. INTERACTIVE FAQ ACCORDION                               -->
+  <!-- ========================================================== -->
+  <section id="faq" class="py-20 relative z-10 border-b border-[#D4AF37]/20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      
+      <div class="text-center space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/35 text-[#F3E5AB] text-xs font-mono font-bold uppercase tracking-wider">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="help-circle" aria-hidden="true" class="lucide lucide-help-circle w-3.5 h-3.5 text-[#D4AF37]"><circle cx="12" cy="12" r="10"></circle><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"></path><path d="M12 17h.01"></path></svg> Operator Knowledge Base
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-black text-white">
+          Frequently Asked Questions
+        </h2>
+        <p class="text-stone-400 text-sm">
+          Key answers on capital requirements, yield arbitrage math, commercial insurance, and California CPUC licensing timelines.
+        </p>
+      </div>
+
+      <div class="space-y-3.5" id="faq-container">
+        
+        <!-- FAQ 1 -->
+        <div class="rounded-2xl bg-cardDark border border-stone-800 hover:border-[#D4AF37]/30 overflow-hidden transition-colors">
+          <button onclick="toggleFaq(0)" class="w-full p-6 text-left flex items-center justify-between gap-4 hover:bg-obsidian/40 transition-colors">
+            <span class="font-bold text-white text-sm sm:text-base">What is the minimum capital needed to launch a single Cybercab unit?</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-down" aria-hidden="true" id="faq-icon-0" class="lucide lucide-chevron-down w-5 h-5 text-[#D4AF37] shrink-0 transition-transform duration-200 rotate-180"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <div id="faq-body-0" class="px-6 pb-6 text-xs sm:text-sm text-stone-300 leading-relaxed border-t border-stone-800/80 pt-4">
+            While a vehicle can be financed with 10%–20% down (~$6,000–$12,000), CYBR RYDE LLC recommends an all-in reserve allocation of roughly <strong class="text-[#F3E5AB]">$55,000–$65,000 per vehicle</strong> (our benchmark model uses $60,125). This covers your down payment, commercial insurance deposit, LLC/CPUC licensing fees, and fully funds a 36-month high-yield liquidity &amp; CD ladder that automates every monthly auto loan payment while earning net interest profit.
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="rounded-2xl bg-cardDark border border-stone-800 hover:border-[#D4AF37]/30 overflow-hidden transition-colors">
+          <button onclick="toggleFaq(1)" class="w-full p-6 text-left flex items-center justify-between gap-4 hover:bg-obsidian/40 transition-colors">
+            <span class="font-bold text-white text-sm sm:text-base">How does treasury/CD interest arbitrage lower my effective vehicle APR?</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-down" aria-hidden="true" id="faq-icon-1" class="lucide lucide-chevron-down w-5 h-5 text-[#D4AF37] shrink-0 transition-transform duration-200"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <div id="faq-body-1" class="hidden px-6 pb-6 text-xs sm:text-sm text-stone-300 leading-relaxed border-t border-stone-800/80 pt-4">
+            Instead of paying cash for a vehicle and losing liquidity, you lock in a low-interest commercial auto loan (e.g., <strong class="text-[#F3E5AB]">2.99% APR</strong>) and deposit your cash reserves into tiered high-yield business savings (up to <strong class="text-[#F3E5AB]">5.00% APY</strong>) and staggered 5-, 10-, and 24-month Certificates of Deposit (<strong class="text-[#F3E5AB]">3.50%–4.00% APY</strong>). As CDs mature just days after monthly ACH loan debits, your total interest earned exceeds your total loan finance charges—turning your effective borrowing cost negative (+100 to +200 bps net arbitrage profit).
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="rounded-2xl bg-cardDark border border-stone-800 hover:border-[#D4AF37]/30 overflow-hidden transition-colors">
+          <button onclick="toggleFaq(2)" class="w-full p-6 text-left flex items-center justify-between gap-4 hover:bg-obsidian/40 transition-colors">
+            <span class="font-bold text-white text-sm sm:text-base">What commercial insurance coverage is required for autonomous passenger fleets?</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-down" aria-hidden="true" id="faq-icon-2" class="lucide lucide-chevron-down w-5 h-5 text-[#D4AF37] shrink-0 transition-transform duration-200"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <div id="faq-body-2" class="hidden px-6 pb-6 text-xs sm:text-sm text-stone-300 leading-relaxed border-t border-stone-800/80 pt-4">
+            Personal auto policies exclude commercial ride-hailing. Operators must carry a <strong class="text-[#F3E5AB]">Commercial Auto Liability policy</strong> (typically $750,000 to $1,000,000+ CSL depending on CPUC tier and seating capacity), Comprehensive &amp; Collision physical damage coverage naming the lender as loss payee, and Uninsured/Underinsured Motorist coverage. We also set up an IRS Accountable Plan so initial personal policy payments can be cleanly reimbursed by your LLC without commingling funds.
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="rounded-2xl bg-cardDark border border-stone-800 hover:border-[#D4AF37]/30 overflow-hidden transition-colors">
+          <button onclick="toggleFaq(3)" class="w-full p-6 text-left flex items-center justify-between gap-4 hover:bg-obsidian/40 transition-colors">
+            <span class="font-bold text-white text-sm sm:text-base">What are the realistic California DMV &amp; CPUC licensing timelines?</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="chevron-down" aria-hidden="true" id="faq-icon-3" class="lucide lucide-chevron-down w-5 h-5 text-[#D4AF37] shrink-0 transition-transform duration-200"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <div id="faq-body-3" class="hidden px-6 pb-6 text-xs sm:text-sm text-stone-300 leading-relaxed border-t border-stone-800/80 pt-4">
+            California LLC formation and EIN issuance take <strong class="text-[#F3E5AB]">3 to 7 business days</strong>. Securing a CPUC Transportation Charter-Party Carrier (TCP) certificate or Autonomous Vehicle (AV) Passenger Service permit typically takes <strong class="text-[#F3E5AB]">4 to 10 weeks</strong> depending on commercial insurance binder processing, DMV pull-notice enrollment, and safety protocol filings. Starting entity and regulatory filings early ensures your permits are active before vehicle delivery.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== -->
+  <!-- 7. FOOTER & EMBED / EXPORT INFO NOTE                       -->
+  <!-- ========================================================== -->
+  <footer class="bg-[#060608] pt-16 pb-12 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      
+      <!-- Final CTA Banner -->
+      <div class="rounded-3xl bg-gradient-to-r from-[#D4AF37]/15 via-cardDark to-[#B48A28]/15 border border-[#D4AF37]/40 p-8 sm:p-12 text-center space-y-5">
+        <h2 class="text-2xl sm:text-3xl font-black text-white">Ready to Architect Your Autonomous Fleet?</h2>
+        <p class="text-xs sm:text-sm text-stone-300 max-w-xl mx-auto">
+          Book a 1-on-1 strategy session with CYBR RYDE LLC to review your unit economics, credit union yield ladder, and California licensing roadmap.
+        </p>
+        <button onclick="openBookingModal('Turnkey Launch Accelerator ($2,450)')" class="px-8 py-4 rounded-xl bg-gold-metallic text-obsidian font-extrabold text-xs uppercase tracking-wider hover:scale-[1.02] transition-transform inline-flex items-center gap-2 shadow-lg shadow-[#D4AF37]/25">
+          <span>Book Strategy Call</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-right" aria-hidden="true" class="lucide lucide-arrow-right w-4 h-4"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+        </button>
+      </div>
+
+      <!-- Footer Columns -->
+      <div class="grid md:grid-cols-4 gap-8 pt-2">
+        <div class="md:col-span-2 space-y-3">
+          <div class="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="zap" aria-hidden="true" class="lucide lucide-zap w-5 h-5 text-[#D4AF37]"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"></path></svg>
+            <span class="font-black text-white text-base tracking-tight">CYBR RYDE LLC</span>
+          </div>
+          <p class="text-xs text-stone-400 max-w-sm leading-relaxed">
+            Turnkey autonomous Cybercab ride-hailing fleet consulting, financial yield arbitrage structuring, and regulatory compliance advisory.
+          </p>
+          <div class="text-[11px] font-mono text-[#D4AF37]/75">
+            CALIFORNIA LLC • AUTONOMOUS FLEET OPERATIONS &amp; ADVISORY
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="font-bold text-[#F3E5AB] uppercase tracking-wider">Navigation</div>
+          <ul class="space-y-1.5 text-stone-400">
+            <li><a href="#calculator" class="hover:text-[#F3E5AB] transition-colors">Fleet ROI Calculator</a></li>
+            <li><a href="#playbook" class="hover:text-[#F3E5AB] transition-colors">6-Step Launch Playbook</a></li>
+            <li><a href="#packages" class="hover:text-[#F3E5AB] transition-colors">Consulting Packages</a></li>
+            <li><a href="#faq" class="hover:text-[#F3E5AB] transition-colors">Operator FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="font-bold text-[#F3E5AB] uppercase tracking-wider">Advisory Desk</div>
+          <ul class="space-y-1.5 text-stone-400">
+            <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="mail" aria-hidden="true" class="lucide lucide-mail w-3.5 h-3.5 text-[#D4AF37]"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg> advisory@cybrryde.com</li>
+            <li class="flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="map-pin" aria-hidden="true" class="lucide lucide-map-pin w-3.5 h-3.5 text-[#D4AF37]"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg> San Diego / California Statewide</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Subtle Copy Embed Code / Export Info Note -->
+      <div class="p-4 rounded-2xl bg-cardDark/90 border border-[#D4AF37]/25 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        <div class="flex items-center gap-2.5 text-stone-400">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="code-2" aria-hidden="true" class="lucide lucide-code-2 w-4 h-4 text-[#D4AF37] shrink-0"><path d="m18 16 4-4-4-4"></path><path d="m6 8-4 4 4 4"></path><path d="m14.5 4-5 16"></path></svg>
+          <span><strong class="text-stone-200">Self-Contained Single-File Build:</strong> Ready to host on Vercel/Netlify or embed directly into Google Sites via <em class="text-[#F3E5AB]">Insert → Embed → Embed Code</em>.</span>
+        </div>
+        <button id="copy-code-btn" onclick="copyFullSourceCode()" class="px-4 py-2 rounded-xl bg-obsidian hover:bg-[#D4AF37]/15 text-[#F3E5AB] font-mono font-semibold text-xs border border-[#D4AF37]/40 shrink-0 flex items-center gap-1.5 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="copy" aria-hidden="true" class="lucide lucide-copy w-3.5 h-3.5 text-[#D4AF37]"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+          <span id="copy-code-label">Copy Embed Code</span>
+        </button>
+      </div>
+
+      <div class="pt-6 border-t border-stone-900 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-500 gap-3">
+        <div>© <span id="current-year">2026</span> CYBR RYDE LLC. All rights reserved.</div>
+        <div>Disclaimer: ROI &amp; yield models are for educational planning; consult your CPA &amp; legal counsel.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================== -->
+  <!-- 8. INTERACTIVE CONSULTATION BOOKING MODAL                  -->
+  <!-- ========================================================== -->
+  <div id="booking-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="relative w-full max-w-xl rounded-3xl bg-cardDark border border-[#D4AF37]/45 p-6 sm:p-8 shadow-2xl max-h-[92vh] overflow-y-auto">
+      
+      <!-- Close Button -->
+      <button onclick="closeBookingModal()" class="absolute top-5 right-5 p-2 rounded-xl bg-obsidian text-stone-400 hover:text-[#F3E5AB] border border-[#D4AF37]/30">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+
+      <!-- Booking Form View -->
+      <div id="booking-form-view" class="space-y-5">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#F3E5AB] text-[11px] font-mono font-bold uppercase tracking-wider border border-[#D4AF37]/30">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="calendar" aria-hidden="true" class="lucide lucide-calendar w-3 h-3 text-[#D4AF37]"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg> Strategy Session
+          </div>
+          <h3 class="text-2xl font-black text-white">Book Your Fleet Consultation</h3>
+          <p class="text-xs text-stone-400">Reserve a 1-on-1 session with CYBR RYDE LLC to structure your autonomous fleet launch.</p>
+        </div>
+
+        <form onsubmit="submitBookingForm(event)" class="space-y-4">
+          
+          <div>
+            <label for="book-package" class="block text-xs font-semibold text-stone-300 mb-1">Selected Package Tier</label>
+            <select id="book-package" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-[#D4AF37]/40 text-xs sm:text-sm text-[#F3E5AB] font-semibold focus:border-[#D4AF37] focus:outline-none">
+              <option value="Fleet Blueprint Audit ($495)">Tier 1: Fleet Blueprint Audit ($495 one-time)</option>
+              <option value="Turnkey Launch Accelerator ($2,450)" selected="">Tier 2: Turnkey Launch Accelerator ($2,450 — Most Popular)</option>
+              <option value="Enterprise Fleet Advisory (Custom Retainer)">Tier 3: Enterprise Fleet Advisory (Custom / Retainer)</option>
+            </select>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="book-name" class="block text-xs font-semibold text-stone-300 mb-1">Full Name *</label>
+              <input id="book-name" type="text" required="" placeholder="Alex Mercer" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-stone-700 text-xs sm:text-sm text-white focus:border-[#D4AF37] focus:outline-none">
+            </div>
+            <div>
+              <label for="book-email" class="block text-xs font-semibold text-stone-300 mb-1">Email Address *</label>
+              <input id="book-email" type="email" required="" placeholder="alex@domain.com" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-stone-700 text-xs sm:text-sm text-white focus:border-[#D4AF37] focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="book-fleet" class="block text-xs font-semibold text-stone-300 mb-1">Target Fleet Size</label>
+              <select id="book-fleet" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-stone-700 text-xs sm:text-sm text-stone-200 focus:border-[#D4AF37] focus:outline-none">
+                <option value="1–2 Vehicles (Starter Fleet)">1–2 Vehicles (Starter Fleet)</option>
+                <option value="3–5 Vehicles (Growth Fleet)" selected="">3–5 Vehicles (Growth Fleet)</option>
+                <option value="6–15 Vehicles (Commercial Depot)">6–15 Vehicles (Commercial Depot)</option>
+                <option value="15+ Vehicles (Enterprise Scale)">15+ Vehicles (Enterprise Scale)</option>
+              </select>
+            </div>
+            <div>
+              <label for="book-timeline" class="block text-xs font-semibold text-stone-300 mb-1">Target Launch Timeline</label>
+              <select id="book-timeline" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-stone-700 text-xs sm:text-sm text-stone-200 focus:border-[#D4AF37] focus:outline-none">
+                <option value="Immediate (Within 30 Days)">Immediate (Within 30 Days)</option>
+                <option value="1–3 Months" selected="">1–3 Months</option>
+                <option value="3–6 Months">3–6 Months</option>
+                <option value="6+ Months (Research Phase)">6+ Months (Research Phase)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-gold-metallic text-obsidian font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-[#D4AF37]/25 hover:scale-[1.01] transition-transform">
+            Confirm Strategy Call &amp; Generate Calendar Summary
+          </button>
+        </form>
+      </div>
+
+      <!-- Confirmation View -->
+      <div id="booking-confirm-view" class="hidden py-4 text-center space-y-5">
+        <div class="w-16 h-16 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/50 text-[#D4AF37] flex items-center justify-center mx-auto">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" aria-hidden="true" class="lucide lucide-check-circle-2 w-8 h-8"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-2xl font-black text-white">Strategy Call Reserved</h3>
+          <p class="text-xs sm:text-sm text-stone-300">
+            Thank you, <span id="conf-name" class="text-[#F3E5AB] font-bold">Founder</span>. Your calendar invite summary has been generated below.
+          </p>
+        </div>
+
+        <!-- Calendar Invite Summary Box -->
+        <div class="p-5 rounded-2xl bg-obsidian border border-[#D4AF37]/30 text-left space-y-2.5 text-xs font-mono">
+          <div class="text-[#D4AF37] font-bold uppercase tracking-wider border-b border-stone-800 pb-2 flex items-center justify-between">
+            <span>CALENDAR INVITE SUMMARY</span>
+            <span>CONFIRMED</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-stone-400">Event:</span>
+            <span class="text-white font-semibold text-right">CYBR RYDE LLC Fleet Strategy Call</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-stone-400">Package:</span>
+            <span id="conf-package" class="text-[#F3E5AB] font-semibold text-right">--</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-stone-400">Attendee:</span>
+            <span id="conf-email" class="text-stone-200 text-right">--</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-stone-400">Fleet Target:</span>
+            <span id="conf-fleet" class="text-stone-200 text-right">--</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-stone-400">Launch Window:</span>
+            <span id="conf-timeline" class="text-[#D4AF37] text-right">--</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-stone-400">Proposed Slot:</span>
+            <span id="conf-date" class="text-white text-right">--</span>
+          </div>
+        </div>
+
+        <button onclick="closeBookingModal()" class="px-6 py-2.5 rounded-xl bg-obsidian hover:bg-[#D4AF37]/15 text-[#F3E5AB] font-semibold text-xs border border-[#D4AF37]/40">
+          Done &amp; Return to Site
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- VANILLA JAVASCRIPT ENGINE                                  -->
+  <!-- ========================================================== -->
+  <script>
+    // Initialize Lucide Icons & Current Year
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      document.getElementById('current-year').textContent = new Date().getFullYear();
+      updateCalculator();
+      selectPlaybookStep(0);
+    });
+
+    // Mobile Menu Toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // ==========================================
+    // ROI & YIELD ARBITRAGE CALCULATOR LOGIC
+    // ==========================================
+    function formatCurrency(num) {
+      return '$' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function updateCalculator() {
+      const vehicles = parseInt(document.getElementById('slider-vehicles').value, 10);
+      const hours = parseInt(document.getElementById('slider-hours').value, 10);
+      const farePerHr = parseInt(document.getElementById('slider-fare').value, 10);
+      const monthlyPayment = parseInt(document.getElementById('slider-payment').value, 10);
+      const yieldApy = parseFloat(document.getElementById('slider-yield').value);
+
+      // Update slider badges
+      document.getElementById('val-vehicles').textContent = vehicles + (vehicles === 1 ? ' Vehicle' : ' Vehicles');
+      document.getElementById('val-hours').textContent = hours + ' hrs / day';
+      document.getElementById('val-fare').textContent = '$' + farePerHr + ' / hr';
+      document.getElementById('val-payment').textContent = '$' + monthlyPayment.toLocaleString('en-US') + ' / mo';
+      document.getElementById('val-yield').textContent = yieldApy.toFixed(1) + '% APY';
+      document.getElementById('subtitle-fleet').textContent = `${vehicles} Cybercab${vehicles > 1 ? 's' : ''} operating ${hours} hrs/day`;
+
+      // Financial Calculations (30 days/month)
+      const monthlyGross = vehicles * hours * farePerHr * 30;
+      const monthlyDebt = vehicles * monthlyPayment;
+      const monthlyOverhead = vehicles * 460; // $460/mo per vehicle for commercial insurance + off-peak EV charging
+      
+      // Capital Reserve Arbitrage Yield ($60,125 benchmark reserve per vehicle)
+      const reservePerVehicle = 60125;
+      const totalReserve = vehicles * reservePerVehicle;
+      const monthlyArbitrageYield = (totalReserve * (yieldApy / 100)) / 12;
+      const threeYearArbitrage = monthlyArbitrageYield * 36;
+
+      // Net Cash Flow
+      const totalInflows = monthlyGross + monthlyArbitrageYield;
+      const totalExpenses = monthlyDebt + monthlyOverhead;
+      const netMonthly = totalInflows - totalExpenses;
+      const netAnnual = netMonthly * 12;
+      const marginPct = totalInflows > 0 ? Math.max(0, (netMonthly / totalInflows) * 100) : 0;
+
+      // Update Metric Output Cards
+      document.getElementById('out-gross').textContent = formatCurrency(monthlyGross);
+      document.getElementById('out-debt').textContent = '-' + formatCurrency(monthlyDebt);
+      document.getElementById('out-overhead').textContent = '-' + formatCurrency(monthlyOverhead);
+      document.getElementById('out-arbitrage').textContent = '+' + formatCurrency(threeYearArbitrage);
+      document.getElementById('out-arbitrage-sub').textContent = `+${formatCurrency(monthlyArbitrageYield)}/mo reserve yield`;
+      document.getElementById('out-net-monthly').textContent = (netMonthly >= 0 ? '' : '-') + formatCurrency(Math.abs(netMonthly));
+      document.getElementById('out-net-annual').textContent = (netAnnual >= 0 ? '' : '-') + formatCurrency(Math.abs(netAnnual));
+      document.getElementById('badge-margin').textContent = marginPct.toFixed(1) + '% Margin';
+
+      // Update Visual Bar Breakdown
+      const expensePct = totalInflows > 0 ? Math.min(100, Math.round((totalExpenses / totalInflows) * 100)) : 0;
+      const profitPct = totalInflows > 0 ? Math.max(0, Math.min(100, Math.round((netMonthly / totalInflows) * 100))) : 0;
+
+      document.getElementById('bar-label-inflow').textContent = formatCurrency(totalInflows);
+      document.getElementById('bar-label-expense').textContent = `${formatCurrency(totalExpenses)} (${expensePct}%)`;
+      document.getElementById('bar-label-profit').textContent = `${formatCurrency(Math.max(0, netMonthly))} (${profitPct}%)`;
+
+      document.getElementById('bar-inflow').style.width = '100%';
+      document.getElementById('bar-expense').style.width = expensePct + '%';
+      document.getElementById('bar-profit').style.width = profitPct + '%';
+    }
+
+    function resetCalculator() {
+      document.getElementById('slider-vehicles').value = 3;
+      document.getElementById('slider-hours').value = 16;
+      document.getElementById('slider-fare').value = 28;
+      document.getElementById('slider-payment').value = 1513;
+      document.getElementById('slider-yield').value = 4.0;
+      updateCalculator();
+    }
+
+    // ==========================================
+    // 6-STEP PLAYBOOK DATA & TABS
+    // ==========================================
+    const playbookSteps = [
+      {
+        num: "STEP 01",
+        tag: "DAYS 1–7 • LEGAL & BANKING FOUNDATION",
+        title: "Entity Structuring & High-Yield Business Banking",
+        summary: "Protect personal assets behind a dedicated California LLC and establish an institutional-grade business banking hub before signing any vehicle purchase or financing agreements.",
+        bullets: [
+          "File California LLC Articles of Organization & Statement of Information",
+          "Obtain federal IRS Employer Identification Number (EIN) for commercial credit",
+          "Maintain strict corporate veil separation (zero commingling of personal funds)",
+          "Open high-yield business savings (up to 5.00% APY) and CD accounts"
+        ],
+        metricLabel: "Target Reserve Floor",
+        metricValue: "$100.00 Strict Buffer"
+      },
+      {
+        num: "STEP 02",
+        tag: "DAYS 8–14 • TREASURY ARBITRAGE",
+        title: "Fleet Financing & Capital Yield Arbitrage",
+        summary: "Leverage low-APR commercial auto financing (~2.99% APR) while keeping liquid capital deployed in staggered 5-month, 10-month, and 24-month CDs (3.50%–4.00% APY) to earn positive net interest spread.",
+        bullets: [
+          "Lock low-rate commercial vehicle financing under your LLC EIN",
+          "Structure CD maturity dates to replenish liquid savings right after monthly ACH loan debits",
+          "Automate recurring monthly ACH auto-pay directly from high-yield business savings",
+          "Capture +100 to +200 bps net interest arbitrage over the 36-month term"
+        ],
+        metricLabel: "3-Year Net Arbitrage",
+        metricValue: "+$1,035+ / Vehicle"
+      },
+      {
+        num: "STEP 03",
+        tag: "DAYS 15–45 • REGULATORY APPROVALS",
+        title: "Regulatory & CPUC Autonomous Licensing",
+        summary: "Navigate California DMV Autonomous Vehicle Deployment frameworks and California Public Utilities Commission (CPUC) passenger carrier compliance seamlessly.",
+        bullets: [
+          "Submit CPUC Transportation Charter-Party Carrier (TCP) / AV Passenger application",
+          "Enroll commercial fleet vehicles in the California DMV Employer Pull Notice (EPN) program",
+          "File required safety & operational readiness attestations",
+          "Verify municipal airport & metro geofence operating permits"
+        ],
+        metricLabel: "Compliance Standard",
+        metricValue: "100% CPUC / DMV Verified"
+      },
+      {
+        num: "STEP 04",
+        tag: "DAYS 20–35 • COMMERCIAL COVERAGE",
+        title: "Commercial Fleet Insurance & Risk Management",
+        summary: "Secure specialized commercial ride-hailing liability coverage and establish IRS-compliant Accountable Plan expense reimbursement workflows.",
+        bullets: [
+          "Bind $750K–$1M+ Combined Single Limit (CSL) commercial auto liability coverage",
+          "Optimize collision/comprehensive deductibles ($1,000) to lower 6-month premiums",
+          "Implement an LLC Accountable Plan for clean reimbursement of founder-paid policy deposits",
+          "Integrate dashcam & telemetry risk telemetry for fleet renewal discounts"
+        ],
+        metricLabel: "Liability Shield",
+        metricValue: "$1,000,000 CSL Standard"
+      },
+      {
+        num: "STEP 05",
+        tag: "DAYS 30–45 • DEPOT OPERATIONS",
+        title: "Charging Infrastructure & Depot Logistics",
+        summary: "Maximize per-mile net margins by charging during super off-peak utility windows and automating cabin sanitation and preventative tire/brake maintenance.",
+        bullets: [
+          "Enroll depot meters in Commercial EV Time-Of-Use (EV-TOU) overnight rate plans",
+          "Integrate rooftop solar + stationary battery storage to hedge peak kWh rates",
+          "Schedule automated daily cabin cleaning, sanitation, and sensor calibration",
+          "Maintain a dedicated preventative maintenance reserve per active vehicle"
+        ],
+        metricLabel: "Off-Peak Energy Cost",
+        metricValue: "~$0.04 – $0.07 / Mile"
+      },
+      {
+        num: "STEP 06",
+        tag: "ONGOING • NETWORK DISPATCH & SCALE",
+        title: "Telematics, Dispatch & Fleet Scaling",
+        summary: "Connect your fleet to autonomous ride-hailing dispatch networks, monitor real-time utilization KPIs, and compound surplus cash flow into additional Cybercab units.",
+        bullets: [
+          "Onboard vehicles onto autonomous ride-hailing demand networks",
+          "Track hourly gross fares, deadhead mile ratios, and battery state-of-charge via API",
+          "Utilize IRS Section 179 / Bonus Depreciation tax strategies with your CPA",
+          "Reinvest ending surplus liquidity ($8,200+ per unit) to fund unit #2, #3, and beyond"
+        ],
+        metricLabel: "Target Utilization",
+        metricValue: "14–20 Active Hrs / Day"
+      }
+    ];
+
+    function selectPlaybookStep(index) {
+      const step = playbookSteps[index];
+      const tabs = document.querySelectorAll('.playbook-tab');
+      
+      tabs.forEach((tab, idx) => {
+        if (idx === index) {
+          tab.className = 'playbook-tab active-tab p-3.5 rounded-2xl border text-left transition-all bg-[#D4AF37]/15 border-[#D4AF37] text-white shadow-lg shadow-[#D4AF37]/15';
+          tab.querySelector('div:first-child').className = 'text-[10px] font-mono font-bold text-[#F3E5AB]';
+        } else {
+          tab.className = 'playbook-tab p-3.5 rounded-2xl border text-left transition-all bg-cardDark border-stone-800 text-stone-400 hover:border-[#D4AF37]/40';
+          tab.querySelector('div:first-child').className = 'text-[10px] font-mono font-bold text-stone-500';
+        }
+      });
+
+      const detailCard = document.getElementById('playbook-detail-card');
+      detailCard.innerHTML = `
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#F3E5AB] text-xs font-mono font-bold">
+              ${step.num} • ${step.tag}
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-black text-white">${step.title}</h3>
+            <p class="text-sm text-stone-300 leading-relaxed">${step.summary}</p>
+            <div class="grid sm:grid-cols-2 gap-3 pt-2">
+              ${step.bullets.map(b => `
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-slateDark border border-stone-800 text-xs text-stone-200">
+                  <span class="text-[#D4AF37] font-bold mt-0.5">✓</span>
+                  <span>${b}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="lg:col-span-4">
+            <div class="p-6 rounded-2xl bg-gradient-to-br from-slateDark to-obsidian border border-[#D4AF37]/30 space-y-4 text-center">
+              <div class="text-xs font-mono text-stone-400 uppercase tracking-wider">${step.metricLabel}</div>
+              <div class="text-2xl font-black font-mono text-[#F3E5AB]">${step.metricValue}</div>
+              <p class="text-xs text-stone-400">Included in CYBR RYDE LLC Turnkey Launch Playbook & Advisory.</p>
+              <button onclick="openBookingModal('Turnkey Launch Accelerator ($2,450)')" class="w-full py-3 rounded-xl bg-gold-metallic text-obsidian font-extrabold text-xs uppercase tracking-wider transition-all hover:shadow-[0_0_16px_rgba(212,175,55,0.4)]">
+                Execute This Phase With Us
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // FAQ ACCORDION TOGGLE
+    // ==========================================
+    function toggleFaq(index) {
+      const body = document.getElementById(`faq-body-${index}`);
+      const icon = document.getElementById(`faq-icon-${index}`);
+      const isHidden = body.classList.contains('hidden');
+
+      if (isHidden) {
+        body.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+      } else {
+        body.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+      }
+    }
+
+    // ==========================================
+    // CONSULTATION BOOKING MODAL
+    // ==========================================
+    function openBookingModal(packageName) {
+      const modal = document.getElementById('booking-modal');
+      const select = document.getElementById('book-package');
+      
+      // Match dropdown option
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === packageName) {
+          select.selectedIndex = i;
+          break;
+        }
+      }
+
+      document.getElementById('booking-form-view').classList.remove('hidden');
+      document.getElementById('booking-confirm-view').classList.add('hidden');
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeBookingModal() {
+      document.getElementById('booking-modal').classList.add('hidden');
+    }
+
+    function submitBookingForm(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('book-name').value.trim();
+      const email = document.getElementById('book-email').value.trim();
+      const pkg = document.getElementById('book-package').value;
+      const fleet = document.getElementById('book-fleet').value;
+      const timeline = document.getElementById('book-timeline').value;
+
+      // Generate next business day date string
+      const nextDate = new Date();
+      nextDate.setDate(nextDate.getDate() + 2);
+      const dateStr = nextDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + ' @ 10:00 AM PST';
+
+      document.getElementById('conf-name').textContent = name;
+      document.getElementById('conf-email').textContent = email;
+      document.getElementById('conf-package').textContent = pkg;
+      document.getElementById('conf-fleet').textContent = fleet;
+      document.getElementById('conf-timeline').textContent = timeline;
+      document.getElementById('conf-date').textContent = dateStr;
+
+      document.getElementById('booking-form-view').classList.add('hidden');
+      document.getElementById('booking-confirm-view').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // COPY FULL HTML SOURCE CODE FOR EMBEDDING
+    // ==========================================
+    function copyFullSourceCode() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const textarea = document.createElement('textarea');
+      textarea.value = fullHtml;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      
+      try {
+        document.execCommand('copy');
+        const label = document.getElementById('copy-code-label');
+        label.textContent = 'Copied Full HTML!';
+        setTimeout(() => {
+          label.textContent = 'Copy Embed Code';
+        }, 2500);
+      } catch (err) {
+        console.error('Copy failed', err);
+      }
+      document.body.removeChild(textarea);
+    }
+  </script>
+
+</body></html>
